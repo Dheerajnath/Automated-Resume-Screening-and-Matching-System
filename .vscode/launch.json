@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [{
+    "name": "Run ResumeAI",
+    "type": "node",
+    "request": "launch",
+    "program": "${workspaceFolder}/server.js",
+    "console": "integratedTerminal",
+    "restart": true,
+    "runtimeArgs": ["--watch"],
+    "skipFiles": ["<node_internals>/**"]
+  }]
+}

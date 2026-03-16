@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <meta name="description"
+    content="ResumeAI — AI-powered resume screening and job match scoring. Upload your resume, paste a job description, and get instant analysis." />
+  <title>ResumeAI — AI Resume Screener</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <style>
+    /* ═══════════════════════════════════════════
+       DESIGN TOKENS
+    ═══════════════════════════════════════════ */
+    :root {
+      --bg: #05050f;
+      --surface: #0b0b1a;
+      --surface2: #101025;
+      --surface3: #151533;
+      --border: #1a1a3a;
+      --border2: #242450;
+      --muted: #6060a0;
+      --dim: #303060;
+      --text: #e8e8ff;
+      --text2: #a0a0d0;
+
+      --green: #00e5a0;
+      --green2: #00ffb0;
+      --green-bg: rgba(0, 229, 160, .07);
+      --green-bd: rgba(0, 229, 160, .18);
+
+      --blue: #6b8aff;
+      --blue-bg: rgba(107, 138, 255, .07);
+
+      --amber: #f5c842;
+      --amber-bg: rgba(245, 200, 66, .07);
+
+      --red: #ff6b6b;
+      --red-bg: rgba(255, 107, 107, .07);
+      --red-bd: rgba(255, 107, 107, .2);
+
+      --purple: #a855f7;
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    /* ═══════════════════════════════════════════
+       RESET + BASE
+    ═══════════════════════════════════════════ */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      font-size: 14px;
+      line-height: 1.5;
+      background-image:
+        radial-gradient(ellipse 70% 50% at 0% 0%, rgba(0, 229, 160, .05) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 70% at 100% 100%, rgba(107, 138, 255, .04) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 30% at 60% 40%, rgba(168, 85, 247, .02) 0%, transparent 50%);
+      min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border2);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--muted);
+    }
+
+    /* ═══════════════════════════════════════════
+       AUTH SCREEN
+    ═══════════════════════════════════════════ */
+    #auth {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-wrap {
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .auth-icon {
+      display: inline-flex;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--green), #00a878);
+      box-shadow: 0 0 32px rgba(0, 229, 160, .35), 0 0 64px rgba(0, 229, 160, .1);
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 14px;
+      animation: pulse-glow 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse-glow {
+
+      0%,
+      100% {
+        box-shadow: 0 0 32px rgba(0, 229, 160, .35), 0 0 64px rgba(0, 229, 160, .1);
+      }
+
+      50% {
+        box-shadow: 0 0 40px rgba(0, 229, 160, .5), 0 0 80px rgba(0, 229, 160, .15);
+      }
+    }
+
+    .auth-app-name {
+      display: block;
+      font-weight: 900;
+      font-size: 1.6rem;
+      letter-spacing: -.04em;
+      color: #fff;
+    }
+
+    .auth-app-sub {
+      color: var(--muted);
+      font-size: .875rem;
+      margin-top: 4px;
+    }
+
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .4);
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 9px;
+      border-radius: 10px;
+      font-size: .875rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all .2s;
+      color: var(--muted);
+      background: none;
+      font-family: inherit;
+    }
+
+    .auth-tab.active {
+      background: var(--green);
+      color: #05050f;
+    }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: .75rem;
+      color: var(--muted);
+    }
+
+    /* ═══════════════════════════════════════════
+       APP SHELL
+    ═══════════════════════════════════════════ */
+    #app {
+      display: none;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .shell {
+      display: flex;
+      height: 100%;
+    }
+
+    /* ═══════════════════════════════════════════
+       SIDEBAR
+    ═══════════════════════════════════════════ */
+    aside {
+      width: 220px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      z-index: 10;
+    }
+
+    .s-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 20px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .s-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--green), #00a878);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      box-shadow: 0 0 20px rgba(0, 229, 160, .25);
+      flex-shrink: 0;
+    }
+
+    .s-name {
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: -.03em;
+    }
+
+    .s-ver {
+      font-size: .65rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    nav {
+      flex: 1;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-section-label {
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--dim);
+      padding: 8px 10px 4px;
+    }
+
+    .nb {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: .875rem;
+      font-weight: 600;
+      background: none;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      transition: all .15s;
+      font-family: inherit;
+      position: relative;
+    }
+
+    .nb .nb-icon {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      flex-shrink: 0;
+    }
+
+    .nb:hover {
+      color: var(--text);
+      background: var(--surface2);
+    }
+
+    .nb.active {
+      color: var(--green);
+      background: var(--green-bg);
+      border-color: var(--green-bd);
+    }
+
+    .nb .nb-badge {
+      margin-left: auto;
+      background: var(--green);
+      color: #05050f;
+      font-size: .6rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .s-foot {
+      padding: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .s-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .s-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(0, 229, 160, .2), rgba(0, 229, 160, .05));
+      border: 1px solid var(--green-bd);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: .75rem;
+      color: var(--green);
+      flex-shrink: 0;
+    }
+
+    .s-user-name {
+      font-size: .875rem;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .s-user-email {
+      font-size: .7rem;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-logout {
+      background: none;
+      border: none;
+      font-size: .75rem;
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0;
+      transition: color .15s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-logout:hover {
+      color: var(--red);
+    }
+
+    /* ═══════════════════════════════════════════
+       MAIN CONTENT
+    ═══════════════════════════════════════════ */
+    main {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .page {
+      padding: 36px 40px;
+      display: none;
+      animation: fadeUp .2s ease-out;
+      min-height: 100%;
+    }
+
+    .page.on {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .pg-head {
+      margin-bottom: 32px;
+    }
+
+    .pg-title {
+      font-weight: 900;
+      font-size: 1.6rem;
+      letter-spacing: -.04em;
+      color: #fff;
+    }
+
+    .pg-title span {
+      color: var(--green);
+    }
+
+    .pg-sub {
+      color: var(--muted);
+      font-size: .875rem;
+      margin-top: 5px;
+    }
+
+    /* ═══════════════════════════════════════════
+       CARDS
+    ═══════════════════════════════════════════ */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: .9375rem;
+      margin-bottom: 4px;
+    }
+
+    .card-sub {
+      color: var(--muted);
+      font-size: .8125rem;
+    }
+
+    .card-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .card-hd-title {
+      font-weight: 700;
+      font-size: .875rem;
+    }
+
+    /* ═══════════════════════════════════════════
+       FORM ELEMENTS
+    ═══════════════════════════════════════════ */
+    .lbl {
+      display: block;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .inp {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      color: var(--text);
+      font-size: .875rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    .inp::placeholder {
+      color: var(--dim);
+    }
+
+    .inp:focus {
+      border-color: rgba(0, 229, 160, .4);
+      box-shadow: 0 0 0 3px rgba(0, 229, 160, .06);
+    }
+
+    textarea.inp {
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .form-gap {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .two-inp {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* ═══════════════════════════════════════════
+       BUTTONS
+    ═══════════════════════════════════════════ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 20px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      font-size: .875rem;
+      font-weight: 700;
+      font-family: inherit;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--green), #00c990);
+      color: #05050f;
+      box-shadow: 0 2px 12px rgba(0, 229, 160, .2);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--green2), var(--green));
+      box-shadow: 0 4px 20px rgba(0, 229, 160, .35);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary.full {
+      width: 100%;
+    }
+
+    .btn-primary.lg {
+      padding: 13px 24px;
+      font-size: 1rem;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border2);
+      color: var(--muted);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--muted);
+      color: var(--text);
+    }
+
+    .btn-ghost.sm {
+      font-size: .75rem;
+      padding: 7px 14px;
+    }
+
+    .btn-ghost.xs {
+      font-size: .7rem;
+      padding: 5px 11px;
+    }
+
+    .btn-danger {
+      background: var(--red-bg);
+      border: 1px solid var(--red-bd);
+      color: var(--red);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(255, 107, 107, .15);
+    }
+
+    .btn-danger.xs {
+      font-size: .7rem;
+      padding: 5px 11px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ═══════════════════════════════════════════
+       ALERTS / CHIPS / TAGS
+    ═══════════════════════════════════════════ */
+    .errbox {
+      background: var(--red-bg);
+      border: 1px solid var(--red-bd);
+      color: var(--red);
+      font-size: .8125rem;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip {
+      font-size: .75rem;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      border: 1px solid;
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+    }
+
+    .chip-g {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: var(--green-bd);
+    }
+
+    .chip-a {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: rgba(245, 200, 66, .2);
+    }
+
+    .chip-r {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red-bd);
+    }
+
+    .tag-m {
+      font-size: .7rem;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      display: inline-block;
+      border: 1px solid;
+      margin: 2px;
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: var(--green-bd);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .tag-x {
+      font-size: .7rem;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      display: inline-block;
+      border: 1px solid;
+      margin: 2px;
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red-bd);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ═══════════════════════════════════════════
+       SPINNER / PROGRESS
+    ═══════════════════════════════════════════ */
+    .sp {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(5, 5, 15, .3);
+      border-top-color: #05050f;
+      border-radius: 50%;
+      animation: spin .65s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .sp-lg {
+      width: 44px;
+      height: 44px;
+      border: 2px solid var(--green-bd);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin .9s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .ptrack {
+      height: 5px;
+      background: var(--border2);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+
+    .pfill {
+      height: 100%;
+      border-radius: 9999px;
+      background: var(--green);
+      width: 0%;
+      transition: width .2s;
+    }
+
+    /* ═══════════════════════════════════════════
+       DASHBOARD
+    ═══════════════════════════════════════════ */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color .2s;
+    }
+
+    .stat-card:hover {
+      border-color: var(--border2);
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, currentColor 0%, transparent 70%);
+      opacity: .03;
+      pointer-events: none;
+    }
+
+    .stat-icon {
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stat-v {
+      font-weight: 900;
+      font-size: 2rem;
+      letter-spacing: -.04em;
+      line-height: 1;
+    }
+
+    .stat-l {
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .row-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background .12s;
+    }
+
+    .row-item:hover {
+      background: var(--surface2);
+    }
+
+    .row-item:hover .row-arr {
+      opacity: 1;
+    }
+
+    .row-ext {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .6rem;
+      color: var(--muted);
+      flex-shrink: 0;
+      text-transform: uppercase;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+    }
+
+    .row-name {
+      font-size: .875rem;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .row-meta {
+      font-size: .7rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .row-arr {
+      font-size: .75rem;
+      color: var(--green);
+      opacity: 0;
+      transition: opacity .12s;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-size: .875rem;
+    }
+
+    .empty-state .empty-icon {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    /* ═══════════════════════════════════════════
+       UPLOAD PAGE
+    ═══════════════════════════════════════════ */
+    .dropzone {
+      border: 2px dashed var(--border2);
+      border-radius: var(--radius);
+      padding: 48px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      position: relative;
+    }
+
+    .dropzone:hover,
+    .dropzone.drag {
+      border-color: var(--green);
+      background: var(--green-bg);
+    }
+
+    .dz-icon {
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+      pointer-events: none;
+    }
+
+    .dz-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 5px;
+      pointer-events: none;
+    }
+
+    .dz-sub {
+      color: var(--muted);
+      font-size: .8125rem;
+      pointer-events: none;
+    }
+
+    .file-preview {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      margin-top: 14px;
+    }
+
+    .char-hint {
+      font-size: .7rem;
+      color: var(--dim);
+      margin-top: 5px;
+    }
+
+    .preview-pre {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem;
+      color: var(--muted);
+      max-height: 150px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.65;
+    }
+
+    /* ═══════════════════════════════════════════
+       ANALYZE PAGE
+    ═══════════════════════════════════════════ */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 15, .94);
+      backdrop-filter: blur(10px);
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: .875rem;
+      color: var(--dim);
+      min-width: 280px;
+      transition: all .3s;
+    }
+
+    .step-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--dim);
+      flex-shrink: 0;
+      transition: all .3s;
+    }
+
+    .step-item.done {
+      color: var(--muted);
+      border-color: var(--green-bd);
+    }
+
+    .step-item.done .step-dot {
+      background: var(--green);
+    }
+
+    .step-item.cur {
+      border-color: rgba(0, 229, 160, .4);
+      background: var(--green-bg);
+      color: var(--text);
+    }
+
+    .step-item.cur .step-dot {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pdot .85s ease infinite;
+    }
+
+    @keyframes pdot {
+
+      0%,
+      100% {
+        transform: scale(1)
+      }
+
+      50% {
+        transform: scale(1.8)
+      }
+    }
+
+    .resume-pick {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      cursor: pointer;
+      transition: all .15s;
+      margin-bottom: 8px;
+    }
+
+    .resume-pick:hover {
+      border-color: var(--border2);
+    }
+
+    .resume-pick.sel {
+      border-color: rgba(0, 229, 160, .4);
+      background: var(--green-bg);
+    }
+
+    .r-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2px solid var(--dim);
+      flex-shrink: 0;
+      transition: all .15s;
+    }
+
+    .resume-pick.sel .r-dot {
+      border-color: var(--green);
+      background: var(--green);
+    }
+
+    .jd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .hint-txt {
+      font-size: .75rem;
+      color: var(--dim);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* ═══════════════════════════════════════════
+       RESULTS TABLE
+    ═══════════════════════════════════════════ */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      padding: 9px 14px;
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: .875rem;
+    }
+
+    .t-row {
+      cursor: pointer;
+      transition: background .12s;
+    }
+
+    .t-row:hover {
+      background: var(--surface2);
+    }
+
+    .t-row:hover .row-arr {
+      opacity: 1;
+    }
+
+    .t-row:last-child td {
+      border-bottom: 0;
+    }
+
+    /* ═══════════════════════════════════════════
+       DETAIL PAGE
+    ═══════════════════════════════════════════ */
+    .detail-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb {
+      font-size: .75rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .breadcrumb a {
+      color: var(--muted);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .breadcrumb a:hover {
+      color: var(--text);
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .one-col {
+      margin-bottom: 18px;
+    }
+
+    .bar-row {
+      margin-bottom: 14px;
+    }
+
+    .bar-hd {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .bar-lbl {
+      font-size: .75rem;
+      color: var(--muted);
+    }
+
+    .bar-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem;
+    }
+
+    .sug-item {
+      display: flex;
+      gap: 14px;
+      padding: 15px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+    }
+
+    .sug-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .sug-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--green-bg);
+      color: var(--green);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      border: 1px solid var(--green-bd);
+    }
+
+    .str-item {
+      display: flex;
+      gap: 10px;
+      font-size: .875rem;
+      line-height: 1.7;
+      margin-bottom: 10px;
+    }
+
+    .str-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .arr-g {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem;
+      color: var(--green);
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    .arr-a {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem;
+      color: var(--amber);
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    .dot-g {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+
+    .dot-r {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      flex-shrink: 0;
+    }
+
+    .skill-hd {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: .875rem;
+    }
+
+    .jd-pre {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem;
+      color: var(--muted);
+      max-height: 260px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.7;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .eval-box {
+      padding: 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      font-size: .875rem;
+      line-height: 1.75;
+      color: var(--text2);
+    }
+
+    /* ═══════════════════════════════════════════
+       TOAST
+    ═══════════════════════════════════════════ */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 13px 18px;
+      font-size: .875rem;
+      font-weight: 500;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .5);
+      animation: toastIn .25s cubic-bezier(.2, .8, .2, 1);
+      max-width: 340px;
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    /* ═══════════════════════════════════════════
+       DIVIDER
+    ═══════════════════════════════════════════ */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 18px 0;
+    }
+
+    /* ═══════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════ */
+    @media(max-width:900px) {
+      aside {
+        display: none;
+      }
+
+      .page {
+        padding: 24px 20px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .three-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media(max-width:600px) {
+
+      .two-col,
+      .dash-grid,
+      .two-inp {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ════════════════════════════════════════
+     AUTH SCREEN
+════════════════════════════════════════ -->
+  <div id="auth">
+    <div class="auth-wrap">
+      <div class="auth-logo">
+        <div class="auth-icon">🤖</div>
+        <span class="auth-app-name">ResumeAI</span>
+        <p class="auth-app-sub">AI-powered resume screening &amp; job matching</p>
+      </div>
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tab-login" onclick="setMode('login')">Sign In</button>
+          <button class="auth-tab" id="tab-reg" onclick="setMode('register')">Sign Up</button>
+        </div>
+        <div class="form-gap">
+          <div id="field-name" style="display:none">
+            <label class="lbl">Full Name</label>
+            <input class="inp" id="inp-name" type="text" placeholder="Jane Smith" autocomplete="name" />
+          </div>
+          <div>
+            <label class="lbl">Email Address</label>
+            <input class="inp" id="inp-email" type="email" placeholder="jane@example.com" autocomplete="email"
+              onkeydown="if(event.key==='Enter')doAuth()" />
+          </div>
+          <div>
+            <label class="lbl">Password</label>
+            <input class="inp" id="inp-pass" type="password" placeholder="••••••••" autocomplete="current-password"
+              onkeydown="if(event.key==='Enter')doAuth()" />
+          </div>
+          <div id="auth-err" class="errbox" style="display:none">
+            <span>⚠️</span><span id="auth-err-msg"></span>
+          </div>
+          <button class="btn btn-primary full" id="auth-btn" onclick="doAuth()">Sign In</button>
+        </div>
+        <p class="auth-footer">No npm dependencies · 100% local · Zero telemetry</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+     APP SHELL
+════════════════════════════════════════ -->
+  <div id="app">
+    <div class="shell">
+
+      <!-- SIDEBAR -->
+      <aside>
+        <div class="s-logo">
+          <div class="s-ico">🤖</div>
+          <div>
+            <div class="s-name">ResumeAI</div>
+            <div class="s-ver">v2.0 — Local</div>
+          </div>
+        </div>
+        <nav>
+          <div class="nav-section-label">Main</div>
+          <button class="nb active" id="nb0" onclick="go('dashboard')">
+            <svg class="nb-icon" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            Dashboard
+          </button>
+          <button class="nb" id="nb1" onclick="go('upload')">
+            <svg class="nb-icon" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            Upload Resume
+          </button>
+          <button class="nb" id="nb2" onclick="go('analyze')">
+            <svg class="nb-icon" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+            Analyze
+          </button>
+          <button class="nb" id="nb3" onclick="go('results')">
+            <svg class="nb-icon" viewBox="0 0 24 24">
+              <line x1="18" y1="20" x2="18" y2="10" />
+              <line x1="12" y1="20" x2="12" y2="4" />
+              <line x1="6" y1="20" x2="6" y2="14" />
+            </svg>
+            All Results
+          </button>
+        </nav>
+        <div class="s-foot">
+          <div class="s-user">
+            <div class="s-avatar" id="sav">J</div>
+            <div style="flex:1;min-width:0">
+              <div class="s-user-name" id="snm">User</div>
+              <div class="s-user-email" id="sem">user@example.com</div>
+            </div>
+          </div>
+          <button class="btn-logout" onclick="doLogout()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            Sign out
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <main id="main-scroll">
+
+        <!-- DASHBOARD -->
+        <div class="page on" id="page-dashboard">
+          <div class="pg-head">
+            <h1 class="pg-title">Welcome back, <span id="dash-name">there</span> 👋</h1>
+            <p class="pg-sub">Here's your AI resume screening overview</p>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card" style="color:var(--green)">
+              <div class="stat-icon" style="background:var(--green-bg)">📄</div>
+              <div class="stat-v" id="sv0">0</div>
+              <div class="stat-l">Resumes</div>
+            </div>
+            <div class="stat-card" style="color:var(--blue)">
+              <div class="stat-icon" style="background:var(--blue-bg)">🔍</div>
+              <div class="stat-v" id="sv1">0</div>
+              <div class="stat-l">Analyses Run</div>
+            </div>
+            <div class="stat-card" style="color:var(--amber)">
+              <div class="stat-icon" style="background:var(--amber-bg)">📊</div>
+              <div class="stat-v" id="sv2">—</div>
+              <div class="stat-l">Avg Score</div>
+            </div>
+            <div class="stat-card" style="color:var(--green)">
+              <div class="stat-icon" style="background:var(--green-bg)">🏆</div>
+              <div class="stat-v" id="sv3">—</div>
+              <div class="stat-l">Best Match</div>
+            </div>
+          </div>
+          <div class="dash-grid">
+            <div class="card">
+              <div class="card-hd">
+                <span class="card-hd-title">Recent Resumes</span>
+                <button class="btn btn-ghost sm" onclick="go('upload')">+ Add</button>
+              </div>
+              <div id="dash-resumes"></div>
+            </div>
+            <div class="card">
+              <div class="card-hd">
+                <span class="card-hd-title">Recent Analyses</span>
+                <button class="btn btn-ghost sm" onclick="go('results')">View All</button>
+              </div>
+              <div id="dash-analyses"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- UPLOAD -->
+        <div class="page" id="page-upload" style="max-width:600px">
+          <div class="pg-head">
+            <h1 class="pg-title">Upload <span>Resume</span></h1>
+            <p class="pg-sub">Drag &amp; drop a file, or paste your resume text directly</p>
+          </div>
+
+          <div id="upload-main">
+            <!-- File drop -->
+            <div class="card" style="margin-bottom:16px">
+              <div class="dropzone" id="dropzone" onclick="document.getElementById('file-inp').click()"
+                ondragover="event.preventDefault();this.classList.add('drag')"
+                ondragleave="this.classList.remove('drag')" ondrop="onDrop(event)">
+                <div class="dz-icon">📄</div>
+                <p class="dz-title">Drag &amp; drop your resume</p>
+                <p class="dz-sub">or click to browse · TXT, PDF, DOCX supported</p>
+                <input type="file" id="file-inp" accept=".txt,.pdf,.docx,.doc" style="display:none"
+                  onchange="onFileSelect(this)" />
+              </div>
+              <div class="file-preview" id="file-preview">
+                <div id="file-ext"
+                  style="width:36px;height:36px;border-radius:8px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.65rem;color:var(--green);flex-shrink:0;text-transform:uppercase;font-family:'JetBrains Mono',monospace;font-weight:600">
+                  TXT</div>
+                <div style="flex:1;min-width:0">
+                  <div id="file-name"
+                    style="font-size:.875rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+                  </div>
+                  <div id="file-size" style="font-size:.7rem;color:var(--muted);margin-top:2px"></div>
+                  <div id="file-prog" style="margin-top:6px;display:none">
+                    <div class="ptrack">
+                      <div class="pfill" id="file-fill"></div>
+                    </div>
+                  </div>
+                </div>
+                <button onclick="clearFile()"
+                  style="margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.1rem;line-height:1;transition:color .15s"
+                  onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--muted)'">✕</button>
+              </div>
+              <button class="btn btn-primary full" id="upload-btn" onclick="doUpload()"
+                style="margin-top:14px;display:none">Upload &amp; Save Resume</button>
+            </div>
+
+            <div class="card">
+              <div class="card-hd-title" style="margin-bottom:16px">Or paste text directly</div>
+              <div style="margin-bottom:12px">
+                <label class="lbl">Resume name (optional)</label>
+                <input class="inp" id="paste-name" placeholder="e.g. Jane Smith — Full Stack Dev 2024" />
+              </div>
+              <div style="margin-bottom:12px">
+                <label class="lbl">Resume text <span style="color:var(--red)">*</span></label>
+                <textarea class="inp" id="paste-text" rows="9"
+                  placeholder="Paste your full resume here (name, experience, skills, education)…"
+                  oninput="onPasteInput()"></textarea>
+                <div id="paste-count" class="char-hint">0 chars · minimum 30</div>
+              </div>
+              <button class="btn btn-primary" id="paste-btn" onclick="doPaste()" disabled>Save &amp; Continue →</button>
+            </div>
+            <div id="upload-err" class="errbox" style="display:none;margin-top:14px">
+              <span>⚠️</span><span id="upload-err-msg"></span>
+            </div>
+          </div>
+
+          <!-- SUCCESS STATE -->
+          <div id="upload-ok" style="display:none">
+            <div class="card">
+              <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+                <div
+                  style="width:48px;height:48px;border-radius:14px;background:var(--green-bg);border:1px solid var(--green-bd);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0">
+                  ✅</div>
+                <div>
+                  <div class="card-title">Resume Saved!</div>
+                  <div class="card-sub">Ready to run AI analysis</div>
+                </div>
+              </div>
+              <div style="margin-bottom:20px">
+                <div class="lbl" style="margin-bottom:8px">Preview</div>
+                <pre id="upload-preview" class="preview-pre"></pre>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" style="flex:1" onclick="analyzeNow()">Run AI Analysis →</button>
+                <button class="btn btn-ghost" onclick="resetUpload()">Upload Another</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ANALYZE -->
+        <div class="page" id="page-analyze" style="max-width:680px">
+          <!-- AI overlay -->
+          <div class="overlay" id="overlay">
+            <div class="sp-lg"></div>
+            <div style="text-align:center">
+              <p style="font-weight:800;font-size:1.1rem">Analyzing Resume…</p>
+              <p style="color:var(--muted);font-size:.875rem;margin-top:4px">AI matching engine running</p>
+            </div>
+            <div id="step-list" class="step-list"></div>
+          </div>
+
+          <div class="pg-head">
+            <h1 class="pg-title">Analyze <span>Resume</span></h1>
+            <p class="pg-sub">Match a resume against any job description</p>
+          </div>
+
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-hd-title" style="margin-bottom:14px">Select Resume</div>
+            <div id="resume-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd-title" style="margin-bottom:16px">Job Details</div>
+            <div class="two-inp" style="margin-bottom:14px">
+              <div><label class="lbl">Job Title</label><input class="inp" id="job-title"
+                  placeholder="Senior Full-Stack Engineer" /></div>
+              <div><label class="lbl">Company</label><input class="inp" id="job-company"
+                  placeholder="Google, Stripe, etc." /></div>
+            </div>
+            <div class="divider"></div>
+            <div style="margin-bottom:14px">
+              <div class="jd-row">
+                <label class="lbl" style="margin-bottom:0">Job Description <span
+                    style="color:var(--red)">*</span></label>
+                <button class="btn btn-ghost xs" onclick="loadSample()">Load Sample JD</button>
+              </div>
+              <textarea class="inp" id="job-desc" rows="12"
+                placeholder="Paste the full job description here (min 50 chars)…" oninput="onJdInput()"></textarea>
+              <div id="jd-count" class="char-hint">0 chars · minimum 50</div>
+            </div>
+            <div id="analyze-err" class="errbox" style="display:none;margin-bottom:14px">
+              <span>⚠️</span><span id="analyze-err-msg"></span>
+            </div>
+            <button class="btn btn-primary full lg" id="run-btn" onclick="runAnalysis()" disabled>🔍 Run AI
+              Analysis</button>
+            <p class="hint-txt" style="margin-top:10px">TF-IDF cosine similarity · 85+ skill keywords · 100% local
+              processing</p>
+          </div>
+        </div>
+
+        <!-- RESULTS -->
+        <div class="page" id="page-results">
+          <div
+            style="display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px">
+            <div>
+              <h1 class="pg-title">All <span style="color:var(--green)">Analyses</span></h1>
+              <p class="pg-sub" id="results-count">0 total</p>
+            </div>
+            <button class="btn btn-primary" onclick="go('analyze')">+ New Analysis</button>
+          </div>
+          <div class="card" id="results-table"></div>
+        </div>
+
+        <!-- DETAIL -->
+        <div class="page" id="page-detail">
+          <div id="detail-body"></div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="./js/api.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+
+</html>
